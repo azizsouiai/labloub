@@ -2,279 +2,53 @@
     ViewData["Title"] = "لعبة الرسكلة";
 }
 
-<style>
-    body {
-        font-family: 'Cairo', sans-serif;
-        background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 50%, #80deea 100%);
-        min-height: 100vh;
-        padding: 20px;
-    }
-    .game-container {
-        max-width: 1400px;
-        margin: 0 auto;
-        padding: 30px 20px;
-    }
-    .waste-item {
-        width: 120px;
-        height: 120px;
-        background: white;
-        border-radius: 25px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        font-size: 60px;
-        cursor: grab;
-        margin: 15px;
-        box-shadow: 0 8px 20px rgba(0,0,0,0.2);
-        transition: all 0.3s;
-        user-select: none;
-        border: 4px solid #f0f0f0;
-        position: relative;
-    }
-    
-    .waste-item::before {
-        content: '';
-        position: absolute;
-        top: -5px;
-        left: -5px;
-        right: -5px;
-        bottom: -5px;
-        border: 3px dashed rgba(76, 175, 80, 0.3);
-        border-radius: 30px;
-        opacity: 0;
-        transition: opacity 0.3s;
-    }
-    
-    .waste-item:hover {
-        transform: scale(1.15) rotate(5deg);
-        box-shadow: 0 12px 30px rgba(0,0,0,0.3);
-        border-color: #4CAF50;
-    }
-    
-    .waste-item:hover::before {
-        opacity: 1;
-    }
-    
-    .waste-item.dragging {
-        opacity: 0.6;
-        transform: scale(0.9);
-    }
-    
-    .waste-item-name {
-        font-size: 12px;
-        margin-top: 8px;
-        font-weight: 600;
-        color: #333;
-    }
-    .bin {
-        width: 180px;
-        height: 240px;
-        border: 5px dashed #ccc;
-        border-radius: 30px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        margin: 15px;
-        background: rgba(255,255,255,0.9);
-        transition: all 0.3s;
-        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
-        position: relative;
-        overflow: hidden;
-    }
-    
-    .bin::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: radial-gradient(circle at center, rgba(76, 175, 80, 0.1), transparent);
-        opacity: 0;
-        transition: opacity 0.3s;
-    }
-    
-    .bin.drag-over {
-        border-color: #4CAF50;
-        border-style: solid;
-        background: rgba(76, 175, 80, 0.15);
-        transform: scale(1.1);
-        box-shadow: 0 12px 30px rgba(76, 175, 80, 0.4);
-    }
-    
-    .bin.drag-over::before {
-        opacity: 1;
-    }
-    .bin.plastic { border-color: #2196F3; }
-    .bin.paper { border-color: #FF9800; }
-    .bin.glass { border-color: #9C27B0; }
-    .bin.organic { border-color: #4CAF50; }
-    .score-board {
-        background: white;
-        border-radius: 30px;
-        padding: 30px;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.15);
-        margin-bottom: 30px;
-        border: 4px solid #4CAF50;
-        text-align: center;
-    }
-    
-    .score-board h2 {
-        font-size: 2.5rem;
-        font-weight: 800;
-        background: linear-gradient(135deg, #4CAF50, #2196F3);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
-        margin-bottom: 25px;
-    }
-    
-    .score-item {
-        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-        border-radius: 20px;
-        padding: 20px;
-        margin: 10px;
-        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-        transition: all 0.3s;
-        border: 3px solid transparent;
-    }
-    
-    .score-item:hover {
-        transform: scale(1.05);
-        border-color: #4CAF50;
-    }
-    
-    .score-item h4 {
-        font-size: 1.3rem;
-        font-weight: 700;
-        color: #333;
-        margin-bottom: 10px;
-    }
-    
-    .score-item span {
-        font-size: 2rem;
-        font-weight: 800;
-        color: #4CAF50;
-    }
-    .waste-items-container {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        min-height: 200px;
-        background: rgba(255,255,255,0.8);
-        border-radius: 30px;
-        padding: 30px;
-        margin: 30px 0;
-        border: 4px solid #e0e0e0;
-        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
-    }
-    
-    .bins-container {
-        display: flex;
-        justify-content: center;
-        flex-wrap: wrap;
-        margin: 40px 0;
-        padding: 20px;
-        background: rgba(255,255,255,0.6);
-        border-radius: 30px;
-        border: 4px dashed #4CAF50;
-    }
-    
-    .bin-icon {
-        font-size: 80px;
-        margin-bottom: 15px;
-        transition: transform 0.3s;
-    }
-    
-    .bin:hover .bin-icon {
-        transform: scale(1.2) rotate(-5deg);
-        animation: bounce 1s infinite;
-    }
-    
-    .bin-label {
-        font-weight: 700;
-        font-size: 1.3rem;
-        margin-top: 10px;
-        color: #333;
-    }
-    
-    .bin-color-label {
-        font-size: 0.9rem;
-        font-weight: 600;
-        margin-top: 5px;
-        padding: 5px 15px;
-        border-radius: 15px;
-        background: rgba(255,255,255,0.8);
-    }
-</style>
+<link rel="stylesheet" href="~/css/game.css" asp-append-version="true" />
 
-<div class="game-container">
-    <div class="score-board">
-        <h2>🎮 لعبة الرسكلة</h2>
-        <div class="row">
-            <div class="col-md-3">
-                <div class="score-item">
-                    <h4>النقاط ⭐</h4>
-                    <span id="score">0</span>
-                </div>
-            </div>
-            <div class="col-md-3">
-                <div class="score-item">
-                    <h4>الصحيح ✅</h4>
-                    <span id="correct">0</span>
-                </div>
-            </div>
-            <div class="col-md-3">
-                <div class="score-item">
-                    <h4>الخاطئ ❌</h4>
-                    <span id="wrong">0</span>
-                </div>
-            </div>
-            <div class="col-md-3">
-                <div class="score-item">
-                    <button class="btn btn-primary btn-lg" onclick="nextRound()" style="width: 100%; border-radius: 20px; padding: 15px; font-weight: 700;">
-                        جولة جديدة 🔄
-                    </button>
-                </div>
+<div class="gm">
+    <header class="gm-top">
+        <h1>لعبة الرسكلة</h1>
+        <dl class="gm-score">
+            <div><dt>⭐ النقاط</dt><dd id="score">0</dd></div>
+            <div><dt>✅ صحيح</dt><dd id="correct">0</dd></div>
+            <div><dt>❌ خطأ</dt><dd id="wrong">0</dd></div>
+        </dl>
+        <button type="button" class="gm-restart" id="restart">🔄 جولة جديدة</button>
+    </header>
+
+    <div id="board">
+        <p class="gm-hint">اختر قطعة، ثم اضغط على سلتها (أو اسحبها إليها)</p>
+        <div class="gm-items" id="wasteItems"></div>
+
+        <div class="gm-tray">
+            <p class="gm-status" id="status" role="status"></p>
+            <div class="gm-bins">
+                <button type="button" class="gm-bin plastic" data-bin="plastic"><span aria-hidden="true">🗑️</span><strong>بلاستيك</strong><small>أزرق</small></button>
+                <button type="button" class="gm-bin paper" data-bin="paper"><span aria-hidden="true">📦</span><strong>ورق</strong><small>برتقالي</small></button>
+                <button type="button" class="gm-bin glass" data-bin="glass"><span aria-hidden="true">🫙</span><strong>زجاج</strong><small>بنفسجي</small></button>
+                <button type="button" class="gm-bin organic" data-bin="organic"><span aria-hidden="true">🍎</span><strong>عضوي</strong><small>أخضر</small></button>
             </div>
         </div>
     </div>
 
-    <div class="waste-items-container" id="wasteItems">
-        <!-- Waste items will be generated here -->
-    </div>
-
-    <div class="bins-container">
-        <div class="bin plastic" data-bin="plastic" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)">
-            <div class="bin-icon">🗑️</div>
-            <div class="bin-label">بلاستيك</div>
-            <div class="bin-color-label" style="color: #2196F3;">أزرق</div>
+    <section class="gm-result" id="result" aria-labelledby="resultTitle" hidden>
+        <h2 id="resultTitle" tabindex="-1">🏆 أكملت الجولة!</h2>
+        <p id="resultScore"></p>
+        <p id="saveStatus" role="status"></p>
+        <ul id="newBadges"></ul>
+        <div class="gm-result-actions">
+            <button type="button" class="gm-primary" id="again">🎮 العب مرة أخرى</button>
+            <button type="button" class="gm-secondary" id="retry" hidden>أعد محاولة الحفظ</button>
+            <a class="gm-secondary" asp-controller="Home" asp-action="Index">🏠 لوحتي</a>
         </div>
-        <div class="bin paper" data-bin="paper" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)">
-            <div class="bin-icon">📦</div>
-            <div class="bin-label">ورق</div>
-            <div class="bin-color-label" style="color: #FF9800;">برتقالي</div>
-        </div>
-        <div class="bin glass" data-bin="glass" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)">
-            <div class="bin-icon">🫙</div>
-            <div class="bin-label">زجاج</div>
-            <div class="bin-color-label" style="color: #9C27B0;">بنفسجي</div>
-        </div>
-        <div class="bin organic" data-bin="organic" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)">
-            <div class="bin-icon">🍎</div>
-            <div class="bin-label">عضوي</div>
-            <div class="bin-color-label" style="color: #4CAF50;">أخضر</div>
-        </div>
-    </div>
+    </section>
 </div>
 
 <script>
     let score = 0;
     let correct = 0;
     let wrong = 0;
-    let currentItems = [];
+    let remaining = 0;
+    let selected = null;
 
     // Waste items with their correct bins
     const wasteItems = [
@@ -292,131 +66,137 @@
         { icon: '🧃', name: 'علبة كرتون', bin: 'paper' }
     ];
 
-    function generateItems() {
-        const container = document.getElementById('wasteItems');
-        container.innerHTML = '';
-        currentItems = [];
-        
-        // Select 6 random items
-        const shuffled = wasteItems.sort(() => 0.5 - Math.random());
-        currentItems = shuffled.slice(0, 6);
-        
-        currentItems.forEach((item, index) => {
-            const div = document.createElement('div');
-            div.className = 'waste-item';
-            div.draggable = true;
-            div.id = `item-${index}`;
-            div.dataset.bin = item.bin;
-            div.innerHTML = `<div>${item.icon}</div><div class="waste-item-name">${item.name}</div>`;
-            div.ondragstart = drag;
-            container.appendChild(div);
-        });
+    const $ = id => document.getElementById(id);
+    const bins = document.querySelectorAll('.gm-bin');
+
+    function pointsText(n) {
+        if (n === 1) return 'نقطة واحدة';
+        if (n === 2) return 'نقطتين';
+        return n % 100 >= 3 && n % 100 <= 10 ? `${n} نقاط` : `${n} نقطة`;
     }
 
-    function drag(ev) {
-        ev.dataTransfer.setData("text", ev.target.id);
-        ev.target.classList.add('dragging');
+    function say(message, type) {
+        $('status').textContent = message;
+        $('status').className = `gm-status ${type || ''}`;
     }
 
-    function allowDrop(ev) {
-        ev.preventDefault();
-        ev.currentTarget.classList.add('drag-over');
+    function select(item) {
+        if (selected) selected.setAttribute('aria-pressed', 'false');
+        selected = item;
+        if (item) item.setAttribute('aria-pressed', 'true');
     }
 
-    function dragLeave(ev) {
-        ev.currentTarget.classList.remove('drag-over');
-    }
-
-    function drop(ev) {
-        ev.preventDefault();
-        ev.currentTarget.classList.remove('drag-over');
-        
-        const data = ev.dataTransfer.getData("text");
-        const item = document.getElementById(data);
-        const correctBin = item.dataset.bin;
-        const droppedBin = ev.currentTarget.dataset.bin;
-        
-        if (correctBin === droppedBin) {
+    // Used by both tapping and dragging
+    function place(item, bin) {
+        if (item.dataset.bin === bin.dataset.bin) {
             score += 10;
             correct++;
-            item.style.display = 'none';
-            showMessage('صحيح! 🎉 +10 نقاط', 'success');
+            remaining--;
+            select(null);
+            item.disabled = true;
+            item.classList.add('done');
+            say('🎉 صحيح! ربحت 10 نقاط', 'good');
         } else {
-            score = Math.max(0, score - 5);
+            const lost = Math.min(5, score);
+            score -= lost;
             wrong++;
-            showMessage('خطأ! ❌ -5 نقاط. حاول مرة أخرى!', 'error');
-            // Return item to original position
-            setTimeout(() => {
-                item.style.display = 'flex';
-            }, 500);
+            select(item);
+            say(lost ? `❌ ليست هذه السلة، خسرت ${pointsText(lost)}. حاول مرة أخرى!` : '❌ ليست هذه السلة. حاول مرة أخرى!', 'bad');
         }
-        
-        item.classList.remove('dragging');
         updateScore();
-        
-        // Check if all items are placed
-        if (document.querySelectorAll('.waste-item:not([style*="display: none"])').length === 0) {
-            setTimeout(() => {
-                showMessage('ممتاز! أكملت الجولة! 🏆', 'success');
-                saveGame();
-            }, 1000);
-        }
+        if (remaining === 0) finish();
     }
 
     function updateScore() {
-        document.getElementById('score').textContent = score;
-        document.getElementById('correct').textContent = correct;
-        document.getElementById('wrong').textContent = wrong;
+        $('score').textContent = score;
+        $('correct').textContent = correct;
+        $('wrong').textContent = wrong;
     }
 
-    function showMessage(message, type) {
-        const alert = document.createElement('div');
-        alert.className = `alert alert-${type === 'success' ? 'success' : 'danger'} alert-dismissible fade show position-fixed`;
-        alert.style.cssText = 'top: 20px; left: 50%; transform: translateX(-50%); z-index: 9999; min-width: 300px;';
-        alert.innerHTML = `
-            ${message}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        `;
-        document.body.appendChild(alert);
-        setTimeout(() => alert.remove(), 3000);
-    }
-
-    function nextRound() {
-        score = 0;
-        correct = 0;
-        wrong = 0;
+    function newRound() {
+        score = correct = wrong = 0;
+        selected = null;
         updateScore();
-        generateItems();
+        say('');
+        $('result').hidden = true;
+        $('board').hidden = false;
+
+        const round = [...wasteItems].sort(() => 0.5 - Math.random()).slice(0, 6);
+        remaining = round.length;
+        $('wasteItems').replaceChildren(...round.map(data => {
+            const item = document.createElement('button');
+            item.type = 'button';
+            item.className = 'gm-item';
+            item.draggable = true;
+            item.dataset.bin = data.bin;
+            item.setAttribute('aria-pressed', 'false');
+            item.innerHTML = `<span aria-hidden="true">${data.icon}</span><strong>${data.name}</strong>`;
+            item.onclick = () => {
+                select(selected === item ? null : item);
+                say(selected ? `اخترت: ${data.name}. أين تضعها؟` : '');
+            };
+            item.ondragstart = ev => {
+                select(item);
+                ev.dataTransfer.setData('text/plain', data.name);
+            };
+            return item;
+        }));
     }
 
-    async function saveGame() {
+    bins.forEach(bin => {
+        bin.onclick = () => selected ? place(selected, bin) : say('اختر قطعة أولاً 👆');
+        bin.ondragover = ev => { ev.preventDefault(); bin.classList.add('over'); };
+        bin.ondragleave = () => bin.classList.remove('over');
+        bin.ondrop = ev => {
+            ev.preventDefault();
+            bin.classList.remove('over');
+            if (selected) place(selected, bin);
+        };
+    });
+
+    function finish() {
+        const result = { Score: score, Correct: correct, Wrong: wrong };
+        $('board').hidden = true;
+        $('result').hidden = false;
+        $('resultScore').textContent = score
+            ? `ربحت ${pointsText(score)} في هذه الجولة`
+            : 'لم تربح نقاطاً هذه المرة. حاول من جديد!';
+        $('newBadges').replaceChildren();
+        $('resultTitle').focus();
+        save(result);
+    }
+
+    // The result is passed in, so starting a new round cannot change what is being saved
+    let saveNumber = 0;
+    async function save(result) {
+        const mine = ++saveNumber;
+        $('retry').hidden = true;
+        $('saveStatus').textContent = 'جارٍ حفظ النقاط…';
         try {
             const response = await fetch('/Game/SaveScore', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    Score: score,
-                    Correct: correct,
-                    Wrong: wrong
-                })
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(result)
             });
-            
-            const result = await response.json();
-            if (result.success) {
-                showMessage(`تم حفظ النقاط! إجمالي النقاط: ${result.totalPoints} | المستوى: ${result.level}`, 'success');
-                if (result.newBadges && result.newBadges.length > 0) {
-                    result.newBadges.forEach(badge => {
-                        showMessage(`🎖️ ربحت شارة جديدة: ${badge.name} ${badge.icon}`, 'success');
-                    });
-                }
-            }
+            const data = await response.json();
+            if (!data.success) throw new Error('not saved');
+            if (mine !== saveNumber) return;
+            $('saveStatus').textContent = `✅ تم الحفظ. مجموع نقاطك: ${data.totalPoints}، المستوى: ${data.level}`;
+            $('newBadges').replaceChildren(...(data.newBadges || []).map(badge => {
+                const li = document.createElement('li');
+                li.textContent = `🎖️ شارة جديدة: ${badge.name} ${badge.icon}`;
+                return li;
+            }));
         } catch (error) {
             console.error('Error saving game:', error);
+            if (mine !== saveNumber) return;
+            $('saveStatus').textContent = '⚠️ لم نتمكن من حفظ النقاط.';
+            $('retry').hidden = false;
+            $('retry').onclick = () => save(result);
         }
     }
 
-    // Initialize game
-    generateItems();
+    $('restart').onclick = newRound;
+    $('again').onclick = newRound;
+    newRound();
 </script>
