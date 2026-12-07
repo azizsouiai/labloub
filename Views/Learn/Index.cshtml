@@ -1,0 +1,76 @@
+@{
+    ViewData["Title"] = "قسم التعلم";
+}
+
+<style>
+    body {
+        font-family: 'Cairo', sans-serif;
+        background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%);
+        min-height: 100vh;
+        padding: 20px;
+    }
+    .learn-card {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        margin: 20px 0;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        transition: transform 0.3s;
+        cursor: pointer;
+    }
+    .learn-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+    }
+    .learn-icon {
+        font-size: 60px;
+        margin-bottom: 15px;
+    }
+</style>
+
+<div class="container mt-4">
+    <h1 class="text-center mb-5" style="color: #4CAF50;">📚 قسم التعلم - تعلم الرسكلة في تونس</h1>
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="learn-card" onclick="window.location.href='/Learn/Bins'">
+                <div class="text-center">
+                    <div class="learn-icon">🗑️</div>
+                    <h3>السلال والألوان</h3>
+                    <p>تعلم عن ألوان سلال الرسكلة في تونس وكيفية استخدامها</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="learn-card" onclick="window.location.href='/Learn/Tips'">
+                <div class="text-center">
+                    <div class="learn-icon">💡</div>
+                    <h3>نصائح مهمة</h3>
+                    <p>اكتشف كيف تقلل النفايات وتحافظ على البيئة</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="learn-card" onclick="window.location.href='/Learn/Quiz'">
+                <div class="text-center">
+                    <div class="learn-icon">❓</div>
+                    <h3>اختبار سريع</h3>
+                    <p>اختبر معلوماتك عن الرسكلة</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="learn-card">
+                <div class="text-center">
+                    <div class="learn-icon">🌍</div>
+                    <h3>حقائق ممتعة</h3>
+                    <p>هل تعلم أن الرسكلة تساعد في حماية البيئة؟</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

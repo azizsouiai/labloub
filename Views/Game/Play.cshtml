@@ -1,0 +1,422 @@
+﻿@{
+    ViewData["Title"] = "لعبة الرسكلة";
+}
+
+<style>
+    body {
+        font-family: 'Cairo', sans-serif;
+        background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 50%, #80deea 100%);
+        min-height: 100vh;
+        padding: 20px;
+    }
+    .game-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 30px 20px;
+    }
+    .waste-item {
+        width: 120px;
+        height: 120px;
+        background: white;
+        border-radius: 25px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        font-size: 60px;
+        cursor: grab;
+        margin: 15px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        transition: all 0.3s;
+        user-select: none;
+        border: 4px solid #f0f0f0;
+        position: relative;
+    }
+    
+    .waste-item::before {
+        content: '';
+        position: absolute;
+        top: -5px;
+        left: -5px;
+        right: -5px;
+        bottom: -5px;
+        border: 3px dashed rgba(76, 175, 80, 0.3);
+        border-radius: 30px;
+        opacity: 0;
+        transition: opacity 0.3s;
+    }
+    
+    .waste-item:hover {
+        transform: scale(1.15) rotate(5deg);
+        box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+        border-color: #4CAF50;
+    }
+    
+    .waste-item:hover::before {
+        opacity: 1;
+    }
+    
+    .waste-item.dragging {
+        opacity: 0.6;
+        transform: scale(0.9);
+    }
+    
+    .waste-item-name {
+        font-size: 12px;
+        margin-top: 8px;
+        font-weight: 600;
+        color: #333;
+    }
+    .bin {
+        width: 180px;
+        height: 240px;
+        border: 5px dashed #ccc;
+        border-radius: 30px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        margin: 15px;
+        background: rgba(255,255,255,0.9);
+        transition: all 0.3s;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .bin::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: radial-gradient(circle at center, rgba(76, 175, 80, 0.1), transparent);
+        opacity: 0;
+        transition: opacity 0.3s;
+    }
+    
+    .bin.drag-over {
+        border-color: #4CAF50;
+        border-style: solid;
+        background: rgba(76, 175, 80, 0.15);
+        transform: scale(1.1);
+        box-shadow: 0 12px 30px rgba(76, 175, 80, 0.4);
+    }
+    
+    .bin.drag-over::before {
+        opacity: 1;
+    }
+    .bin.plastic { border-color: #2196F3; }
+    .bin.paper { border-color: #FF9800; }
+    .bin.glass { border-color: #9C27B0; }
+    .bin.organic { border-color: #4CAF50; }
+    .score-board {
+        background: white;
+        border-radius: 30px;
+        padding: 30px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        margin-bottom: 30px;
+        border: 4px solid #4CAF50;
+        text-align: center;
+    }
+    
+    .score-board h2 {
+        font-size: 2.5rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, #4CAF50, #2196F3);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 25px;
+    }
+    
+    .score-item {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        border-radius: 20px;
+        padding: 20px;
+        margin: 10px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        transition: all 0.3s;
+        border: 3px solid transparent;
+    }
+    
+    .score-item:hover {
+        transform: scale(1.05);
+        border-color: #4CAF50;
+    }
+    
+    .score-item h4 {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 10px;
+    }
+    
+    .score-item span {
+        font-size: 2rem;
+        font-weight: 800;
+        color: #4CAF50;
+    }
+    .waste-items-container {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        min-height: 200px;
+        background: rgba(255,255,255,0.8);
+        border-radius: 30px;
+        padding: 30px;
+        margin: 30px 0;
+        border: 4px solid #e0e0e0;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+    
+    .bins-container {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin: 40px 0;
+        padding: 20px;
+        background: rgba(255,255,255,0.6);
+        border-radius: 30px;
+        border: 4px dashed #4CAF50;
+    }
+    
+    .bin-icon {
+        font-size: 80px;
+        margin-bottom: 15px;
+        transition: transform 0.3s;
+    }
+    
+    .bin:hover .bin-icon {
+        transform: scale(1.2) rotate(-5deg);
+        animation: bounce 1s infinite;
+    }
+    
+    .bin-label {
+        font-weight: 700;
+        font-size: 1.3rem;
+        margin-top: 10px;
+        color: #333;
+    }
+    
+    .bin-color-label {
+        font-size: 0.9rem;
+        font-weight: 600;
+        margin-top: 5px;
+        padding: 5px 15px;
+        border-radius: 15px;
+        background: rgba(255,255,255,0.8);
+    }
+</style>
+
+<div class="game-container">
+    <div class="score-board">
+        <h2>🎮 لعبة الرسكلة</h2>
+        <div class="row">
+            <div class="col-md-3">
+                <div class="score-item">
+                    <h4>النقاط ⭐</h4>
+                    <span id="score">0</span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="score-item">
+                    <h4>الصحيح ✅</h4>
+                    <span id="correct">0</span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="score-item">
+                    <h4>الخاطئ ❌</h4>
+                    <span id="wrong">0</span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="score-item">
+                    <button class="btn btn-primary btn-lg" onclick="nextRound()" style="width: 100%; border-radius: 20px; padding: 15px; font-weight: 700;">
+                        جولة جديدة 🔄
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="waste-items-container" id="wasteItems">
+        <!-- Waste items will be generated here -->
+    </div>
+
+    <div class="bins-container">
+        <div class="bin plastic" data-bin="plastic" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)">
+            <div class="bin-icon">🗑️</div>
+            <div class="bin-label">بلاستيك</div>
+            <div class="bin-color-label" style="color: #2196F3;">أزرق</div>
+        </div>
+        <div class="bin paper" data-bin="paper" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)">
+            <div class="bin-icon">📦</div>
+            <div class="bin-label">ورق</div>
+            <div class="bin-color-label" style="color: #FF9800;">برتقالي</div>
+        </div>
+        <div class="bin glass" data-bin="glass" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)">
+            <div class="bin-icon">🫙</div>
+            <div class="bin-label">زجاج</div>
+            <div class="bin-color-label" style="color: #9C27B0;">بنفسجي</div>
+        </div>
+        <div class="bin organic" data-bin="organic" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)">
+            <div class="bin-icon">🍎</div>
+            <div class="bin-label">عضوي</div>
+            <div class="bin-color-label" style="color: #4CAF50;">أخضر</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let score = 0;
+    let correct = 0;
+    let wrong = 0;
+    let currentItems = [];
+
+    // Waste items with their correct bins
+    const wasteItems = [
+        { icon: '🥤', name: 'زجاجة بلاستيك', bin: 'plastic' },
+        { icon: '📄', name: 'ورقة', bin: 'paper' },
+        { icon: '🫙', name: 'قارورة زجاج', bin: 'glass' },
+        { icon: '🍌', name: 'موز', bin: 'organic' },
+        { icon: '📦', name: 'كرتون', bin: 'paper' },
+        { icon: '🥫', name: 'علبة بلاستيك', bin: 'plastic' },
+        { icon: '🍎', name: 'تفاحة', bin: 'organic' },
+        { icon: '🍾', name: 'زجاجة زجاج', bin: 'glass' },
+        { icon: '📰', name: 'جرائد', bin: 'paper' },
+        { icon: '🥤', name: 'كوب بلاستيك', bin: 'plastic' },
+        { icon: '🥬', name: 'خضار', bin: 'organic' },
+        { icon: '🧃', name: 'علبة كرتون', bin: 'paper' }
+    ];
+
+    function generateItems() {
+        const container = document.getElementById('wasteItems');
+        container.innerHTML = '';
+        currentItems = [];
+        
+        // Select 6 random items
+        const shuffled = wasteItems.sort(() => 0.5 - Math.random());
+        currentItems = shuffled.slice(0, 6);
+        
+        currentItems.forEach((item, index) => {
+            const div = document.createElement('div');
+            div.className = 'waste-item';
+            div.draggable = true;
+            div.id = `item-${index}`;
+            div.dataset.bin = item.bin;
+            div.innerHTML = `<div>${item.icon}</div><div class="waste-item-name">${item.name}</div>`;
+            div.ondragstart = drag;
+            container.appendChild(div);
+        });
+    }
+
+    function drag(ev) {
+        ev.dataTransfer.setData("text", ev.target.id);
+        ev.target.classList.add('dragging');
+    }
+
+    function allowDrop(ev) {
+        ev.preventDefault();
+        ev.currentTarget.classList.add('drag-over');
+    }
+
+    function dragLeave(ev) {
+        ev.currentTarget.classList.remove('drag-over');
+    }
+
+    function drop(ev) {
+        ev.preventDefault();
+        ev.currentTarget.classList.remove('drag-over');
+        
+        const data = ev.dataTransfer.getData("text");
+        const item = document.getElementById(data);
+        const correctBin = item.dataset.bin;
+        const droppedBin = ev.currentTarget.dataset.bin;
+        
+        if (correctBin === droppedBin) {
+            score += 10;
+            correct++;
+            item.style.display = 'none';
+            showMessage('صحيح! 🎉 +10 نقاط', 'success');
+        } else {
+            score = Math.max(0, score - 5);
+            wrong++;
+            showMessage('خطأ! ❌ -5 نقاط. حاول مرة أخرى!', 'error');
+            // Return item to original position
+            setTimeout(() => {
+                item.style.display = 'flex';
+            }, 500);
+        }
+        
+        item.classList.remove('dragging');
+        updateScore();
+        
+        // Check if all items are placed
+        if (document.querySelectorAll('.waste-item:not([style*="display: none"])').length === 0) {
+            setTimeout(() => {
+                showMessage('ممتاز! أكملت الجولة! 🏆', 'success');
+                saveGame();
+            }, 1000);
+        }
+    }
+
+    function updateScore() {
+        document.getElementById('score').textContent = score;
+        document.getElementById('correct').textContent = correct;
+        document.getElementById('wrong').textContent = wrong;
+    }
+
+    function showMessage(message, type) {
+        const alert = document.createElement('div');
+        alert.className = `alert alert-${type === 'success' ? 'success' : 'danger'} alert-dismissible fade show position-fixed`;
+        alert.style.cssText = 'top: 20px; left: 50%; transform: translateX(-50%); z-index: 9999; min-width: 300px;';
+        alert.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        document.body.appendChild(alert);
+        setTimeout(() => alert.remove(), 3000);
+    }
+
+    function nextRound() {
+        score = 0;
+        correct = 0;
+        wrong = 0;
+        updateScore();
+        generateItems();
+    }
+
+    async function saveGame() {
+        try {
+            const response = await fetch('/Game/SaveScore', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    Score: score,
+                    Correct: correct,
+                    Wrong: wrong
+                })
+            });
+            
+            const result = await response.json();
+            if (result.success) {
+                showMessage(`تم حفظ النقاط! إجمالي النقاط: ${result.totalPoints} | المستوى: ${result.level}`, 'success');
+                if (result.newBadges && result.newBadges.length > 0) {
+                    result.newBadges.forEach(badge => {
+                        showMessage(`🎖️ ربحت شارة جديدة: ${badge.name} ${badge.icon}`, 'success');
+                    });
+                }
+            }
+        } catch (error) {
+            console.error('Error saving game:', error);
+        }
+    }
+
+    // Initialize game
+    generateItems();
+</script>

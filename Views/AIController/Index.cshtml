@@ -1,0 +1,234 @@
+@{
+    ViewData["Title"] = "لبلوب بوت - مساعد الرسكلة الذكي";
+}
+
+<style>
+    body {
+        font-family: 'Cairo', sans-serif !important;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+        min-height: 100vh !important;
+    }
+    main {
+        font-family: 'Cairo', sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: calc(100vh - 200px);
+        padding: 20px;
+    }
+    .content-wrapper {
+        background: transparent !important;
+    }
+    .ai-container {
+        max-width: 800px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 30px;
+        padding: 40px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+    .bot-avatar {
+        width: 150px;
+        height: 150px;
+        background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 80px;
+        margin: 0 auto 20px;
+        animation: bounce 2s infinite;
+    }
+    @@keyframes bounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+    }
+    .upload-area {
+        border: 3px dashed #4CAF50;
+        border-radius: 20px;
+        padding: 40px;
+        text-align: center;
+        margin: 20px 0;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    .upload-area:hover {
+        background: rgba(76, 175, 80, 0.1);
+    }
+    .result-box {
+        background: #f0f0f0;
+        border-radius: 15px;
+        padding: 20px;
+        margin-top: 20px;
+        display: none;
+    }
+    .item-selector {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+        gap: 15px;
+        margin: 20px 0;
+    }
+    .item-option {
+        background: white;
+        border: 2px solid #ddd;
+        border-radius: 15px;
+        padding: 15px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    .item-option:hover {
+        border-color: #4CAF50;
+        transform: scale(1.1);
+    }
+</style>
+
+<div class="ai-container">
+    <div class="bot-avatar">🤖</div>
+    <h1 class="text-center mb-4">مرحباً! أنا لبلوب بوت 🌱</h1>
+    <p class="text-center text-muted mb-4">مساعدك الذكي لمعرفة أين تضع كل عنصر من النفايات!</p>
+
+    <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+        <div style="font-size: 60px; margin-bottom: 10px;">📸</div>
+        <h4>اضغط لرفع صورة</h4>
+        <p class="text-muted">أو اختر من القائمة أدناه</p>
+        <input type="file" id="fileInput" accept="image/*" style="display: none;" onchange="handleFileSelect(event)">
+    </div>
+
+    <div class="item-selector">
+        <div class="item-option" onclick="recognizeItem('زجاجة بلاستيك')">
+            <div style="font-size: 40px;">🥤</div>
+            <div>زجاجة بلاستيك</div>
+        </div>
+        <div class="item-option" onclick="recognizeItem('ورقة')">
+            <div style="font-size: 40px;">📄</div>
+            <div>ورقة</div>
+        </div>
+        <div class="item-option" onclick="recognizeItem('قارورة زجاج')">
+            <div style="font-size: 40px;">🫙</div>
+            <div>قارورة زجاج</div>
+        </div>
+        <div class="item-option" onclick="recognizeItem('موز')">
+            <div style="font-size: 40px;">🍌</div>
+            <div>موز</div>
+        </div>
+        <div class="item-option" onclick="recognizeItem('كرتون')">
+            <div style="font-size: 40px;">📦</div>
+            <div>كرتون</div>
+        </div>
+        <div class="item-option" onclick="recognizeItem('علبة بلاستيك')">
+            <div style="font-size: 40px;">🥫</div>
+            <div>علبة بلاستيك</div>
+        </div>
+        <div class="item-option" onclick="recognizeItem('تفاحة')">
+            <div style="font-size: 40px;">🍎</div>
+            <div>تفاحة</div>
+        </div>
+        <div class="item-option" onclick="recognizeItem('جرائد')">
+            <div style="font-size: 40px;">📰</div>
+            <div>جرائد</div>
+        </div>
+    </div>
+
+    <div class="result-box" id="resultBox">
+        <h4 class="text-center mb-3">نتيجة التحليل 🤖</h4>
+        <div id="resultContent"></div>
+    </div>
+</div>
+
+<script>
+    async function recognizeItem(itemName) {
+        showLoading();
+        
+        try {
+            const response = await fetch('/AI/RecognizeWaste', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    ItemName: itemName
+                })
+            });
+            
+            const result = await response.json();
+            showResult(result);
+        } catch (error) {
+            console.error('Error:', error);
+            showError('حدث خطأ! حاول مرة أخرى.');
+        }
+    }
+
+    function handleFileSelect(event) {
+        const file = event.target.files[0];
+        if (file) {
+            // For beginners, we'll use a simple approach
+            // In production, you would upload to server and process with ML.NET
+            const fileName = file.name.toLowerCase();
+            let itemName = 'عنصر غير معروف';
+            
+            if (fileName.includes('bottle') || fileName.includes('plastic')) {
+                itemName = 'زجاجة بلاستيك';
+            } else if (fileName.includes('paper') || fileName.includes('cardboard')) {
+                itemName = 'ورقة';
+            } else if (fileName.includes('glass')) {
+                itemName = 'قارورة زجاج';
+            } else if (fileName.includes('fruit') || fileName.includes('food')) {
+                itemName = 'موز';
+            }
+            
+            recognizeItem(itemName);
+        }
+    }
+
+    function showLoading() {
+        const resultBox = document.getElementById('resultBox');
+        resultBox.style.display = 'block';
+        document.getElementById('resultContent').innerHTML = `
+            <div class="text-center">
+                <div class="spinner-border text-success" role="status">
+                    <span class="visually-hidden">جاري التحليل...</span>
+                </div>
+                <p class="mt-3">لبلوب بوت يفكر... 🤔</p>
+            </div>
+        `;
+    }
+
+    function showResult(result) {
+        const resultBox = document.getElementById('resultBox');
+        const binEmojis = {
+            'بلاستيك': '🗑️',
+            'ورق': '📦',
+            'زجاج': '🫙',
+            'عضوي': '🍎'
+        };
+        
+        const binColors = {
+            'بلاستيك': '#2196F3',
+            'ورق': '#FF9800',
+            'زجاج': '#9C27B0',
+            'عضوي': '#4CAF50'
+        };
+        
+        resultBox.style.display = 'block';
+        document.getElementById('resultContent').innerHTML = `
+            <div class="text-center p-4" style="background: ${binColors[result.bin] || '#f0f0f0'}; border-radius: 15px; color: white;">
+                <div style="font-size: 80px; margin-bottom: 10px;">${binEmojis[result.bin] || '🗑️'}</div>
+                <h3>${result.bin}</h3>
+                <p class="fs-5 mt-3">${result.message}</p>
+                <div class="mt-3">
+                    <small>الثقة: ${Math.round(result.confidence * 100)}%</small>
+                </div>
+            </div>
+        `;
+    }
+
+    function showError(message) {
+        const resultBox = document.getElementById('resultBox');
+        resultBox.style.display = 'block';
+        document.getElementById('resultContent').innerHTML = `
+            <div class="alert alert-danger text-center">
+                ${message}
+            </div>
+        `;
+    }
+</script>
+

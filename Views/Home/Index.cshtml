@@ -1,0 +1,207 @@
+@model Labloub.Models.DashboardViewModel?
+@{
+    ViewData["Title"] = Model == null ? "الصفحة الرئيسية" : "لوحتي";
+}
+
+@if (Model != null)
+{
+    <partial name="_Dashboard" model="Model" />
+}
+else
+{
+<style>
+    .hero-custom {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+        color: white;
+        padding: 80px 20px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        border-radius: 0 0 50px 50px;
+        margin-bottom: 50px;
+    }
+    
+    .hero-custom::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 2px, transparent 2px);
+        background-size: 60px 60px;
+        animation: float 20s linear infinite;
+        opacity: 0.3;
+    }
+    
+    .hero-title {
+        font-size: 3.5rem;
+        font-weight: 800;
+        margin-bottom: 25px;
+        text-shadow: 3px 3px 8px rgba(0,0,0,0.3);
+        position: relative;
+        z-index: 1;
+        line-height: 1.2;
+    }
+    
+    .hero-subtitle {
+        font-size: 1.5rem;
+        margin-bottom: 20px;
+        position: relative;
+        z-index: 1;
+        font-weight: 600;
+    }
+    
+    .hero-description {
+        font-size: 1.2rem;
+        margin-bottom: 30px;
+        position: relative;
+        z-index: 1;
+        opacity: 0.95;
+    }
+    
+    .feature-card-custom {
+        background: white;
+        border-radius: 30px;
+        padding: 40px 30px;
+        margin: 25px auto;
+        max-width: 380px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        border: 3px solid #f0f0f0;
+        position: relative;
+        overflow: hidden;
+        text-align: center;
+    }
+    
+    .feature-card-custom::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 6px;
+        background: linear-gradient(90deg, #4CAF50, #2196F3, #FF9800, #9C27B0);
+        opacity: 0;
+        transition: opacity 0.3s;
+    }
+    
+    .feature-card-custom:hover {
+        transform: translateY(-15px) scale(1.03);
+        box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+        border-color: #4CAF50;
+    }
+    
+    .feature-card-custom:hover::before {
+        opacity: 1;
+    }
+    
+    .feature-icon {
+        font-size: 70px;
+        margin-bottom: 25px;
+        display: inline-block;
+        transition: transform 0.3s;
+    }
+    
+    .feature-card-custom:hover .feature-icon {
+        transform: scale(1.2) rotate(5deg);
+        animation: bounce 1s infinite;
+    }
+    
+    .feature-card-custom h3 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 15px;
+        color: #333;
+    }
+    
+    .feature-card-custom p {
+        font-size: 1.05rem;
+        color: #666;
+        line-height: 1.8;
+        margin: 0;
+    }
+    
+    @@media (max-width: 768px) {
+        .hero-title {
+            font-size: 2rem;
+        }
+        
+        .hero-subtitle {
+            font-size: 1.2rem;
+        }
+        
+        .hero-description {
+            font-size: 1rem;
+        }
+        
+        .feature-card-custom {
+            max-width: 100%;
+            margin: 20px 0;
+        }
+    }
+</style>
+
+<div class="hero-custom">
+    <h1 class="hero-title">🌱 مرحباً بك في لبلوب! 🌱</h1>
+    <p class="hero-subtitle">مغامرة الرسكلة الذكية للأطفال التونسيين</p>
+    <p class="hero-description">تعلم كيف ترسكل بشكل صحيح من خلال الألعاب والذكاء الاصطناعي! 🎮🤖</p>
+    <div class="mt-5">
+        <a asp-controller="Account" asp-action="Register" class="btn btn-light btn-lg me-3 mb-2" style="border-radius: 30px; padding: 15px 40px; font-size: 1.2rem; font-weight: 700; box-shadow: 0 5px 20px rgba(255,255,255,0.3);">
+            ✨ إنشاء حساب جديد
+        </a>
+        <a asp-controller="Account" asp-action="Login" class="btn btn-outline-light btn-lg mb-2" style="border-radius: 30px; padding: 15px 40px; font-size: 1.2rem; font-weight: 700; border-width: 3px;">
+            🔐 تسجيل الدخول
+        </a>
+    </div>
+</div>
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-6 col-lg-4">
+            <div class="feature-card-custom">
+                <div class="feature-icon">🎮</div>
+                <h3>لعبة الرسكلة</h3>
+                <p>اسحب وأفلت النفايات في السلال الصحيحة! كل إجابة صحيحة تعطيك نقاط ونجوم! ⭐</p>
+            </div>
+        </div>
+        <div class="col-12 col-md-6 col-lg-4">
+            <div class="feature-card-custom">
+                <div class="feature-icon">🤖</div>
+                <h3>لبلوب بوت</h3>
+                <p>مساعد ذكي يساعدك في معرفة أين تضع كل عنصر! ارفع صورة وسنخبرك! 📸</p>
+            </div>
+        </div>
+        <div class="col-12 col-md-6 col-lg-4">
+            <div class="feature-card-custom">
+                <div class="feature-icon">📚</div>
+                <h3>قسم التعلم</h3>
+                <p>تعلم كل شيء عن الرسكلة في تونس، ألوان السلال، وكيفية تقليل النفايات! 🌍</p>
+            </div>
+        </div>
+    </div>
+    <div class="row justify-content-center mt-4">
+        <div class="col-12 col-md-6 col-lg-4">
+            <div class="feature-card-custom">
+                <div class="feature-icon">🏆</div>
+                <h3>المستويات والشارات</h3>
+                <p>اربح شارات لطيفة وارتفع في المستويات! تنافس مع أصدقائك! 🎖️</p>
+            </div>
+        </div>
+        <div class="col-12 col-md-6 col-lg-4">
+            <div class="feature-card-custom">
+                <div class="feature-icon">⭐</div>
+                <h3>التحديات اليومية</h3>
+                <p>تحديات جديدة كل يوم! أكملها لتربح نقاط إضافية! 🎯</p>
+            </div>
+        </div>
+        <div class="col-12 col-md-6 col-lg-4">
+            <div class="feature-card-custom">
+                <div class="feature-icon">📊</div>
+                <h3>لوحة المتصدرين</h3>
+                <p>شاهد من هم أفضل اللاعبين! كن أنت في القمة! 🥇</p>
+            </div>
+        </div>
+    </div>
+</div>
+}

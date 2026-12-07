@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - لبلوب</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/Labloub.styles.css" asp-append-version="true" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-light" style="background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);">
+            <div class="container">
+                <a class="navbar-brand text-white fw-bold fs-3" asp-area="" asp-controller="Home" asp-action="Index" style="text-shadow: 2px 2px 4px rgba(0,0,0,0.2);">
+                    🌱 لبلوب - مغامرة الرسكلة
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" style="border: 2px solid white;">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1 justify-content-center">
+                        <li class="nav-item">
+                            <a class="nav-link text-white fw-semibold" asp-area="" asp-controller="Home" asp-action="Index">🏠 الرئيسية</a>
+                        </li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-white fw-semibold" asp-area="" asp-controller="Game" asp-action="Play">🎮 اللعب</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-white fw-semibold" asp-area="" asp-controller="AI" asp-action="Index">🤖 لبلوب بوت</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-white fw-semibold" asp-area="" asp-controller="Learn" asp-action="Index">📚 تعلم</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-white fw-semibold" asp-area="" asp-controller="Leaderboard" asp-action="Index">🏆 المتصدرون</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-white fw-semibold" asp-area="" asp-controller="Account" asp-action="Logout">🚪 تسجيل الخروج</a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-white fw-semibold" asp-area="" asp-controller="Account" asp-action="Login">🔐 تسجيل الدخول</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-white fw-semibold" asp-area="" asp-controller="Account" asp-action="Register">✨ إنشاء حساب</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class="content-wrapper">
+        <main role="main" style="min-height: calc(100vh - 200px);">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="text-center py-4" style="background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%); color: white; margin-top: 60px;">
+        <div class="container">
+            <p class="mb-0 fs-5 text-center" style="text-shadow: 1px 1px 2px rgba(0,0,0,0.2); margin: 0 auto;">
+                &copy; 2025 - لبلوب - مغامرة الرسكلة الذكية للأطفال التونسيين 🌍
+            </p>
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

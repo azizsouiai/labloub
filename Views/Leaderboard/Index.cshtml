@@ -1,0 +1,91 @@
+@model IEnumerable<Labloub.Controllers.LeaderboardUser>
+@{
+    ViewData["Title"] = "لوحة المتصدرين";
+}
+
+<style>
+    body {
+        font-family: 'Cairo', sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+    }
+    .leaderboard-card {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        margin: 20px auto;
+        max-width: 800px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+    .leaderboard-item {
+        background: #f8f9fa;
+        border-radius: 15px;
+        padding: 20px;
+        margin: 10px 0;
+        display: flex;
+        align-items: center;
+        transition: transform 0.2s;
+    }
+    .leaderboard-item:hover {
+        transform: translateX(-5px);
+    }
+    .rank {
+        font-size: 30px;
+        font-weight: bold;
+        width: 60px;
+        text-align: center;
+    }
+    .rank-1 { color: #FFD700; }
+    .rank-2 { color: #C0C0C0; }
+    .rank-3 { color: #CD7F32; }
+    .avatar {
+        font-size: 50px;
+        margin: 0 20px;
+    }
+    .user-info {
+        flex: 1;
+    }
+    .points {
+        font-size: 24px;
+        font-weight: bold;
+        color: #4CAF50;
+    }
+</style>
+
+<div class="leaderboard-card">
+    <h1 class="text-center mb-4" style="color: #4CAF50;">🏆 لوحة المتصدرين</h1>
+    
+    @if (Model != null && Model.Any())
+    {
+        int rank = 1;
+        foreach (var user in Model)
+        {
+            <div class="leaderboard-item">
+                <div class="rank @(rank <= 3 ? $"rank-{rank}" : "")">
+                    @if (rank == 1) { <text>🥇</text> }
+                    else if (rank == 2) { <text>🥈</text> }
+                    else if (rank == 3) { <text>🥉</text> }
+                    else { <text>@rank</text> }
+                </div>
+                <div class="avatar">@(user.AvatarUrl ?? "👤")</div>
+                <div class="user-info">
+                    <h4>@user.UserName</h4>
+                    <p class="text-muted mb-0">المستوى: @user.Level</p>
+                </div>
+                <div class="points">@user.Points ⭐</div>
+            </div>
+            rank++;
+        }
+    }
+    else
+    {
+        <p class="text-center text-muted">لا يوجد لاعبون بعد. كن الأول! 🎮</p>
+    }
+
+    <div class="text-center mt-4">
+        <a href="/Home" class="btn btn-success btn-lg">← العودة</a>
+        <a href="/Game/Play" class="btn btn-primary btn-lg">🎮 ابدأ اللعب</a>
+    </div>
+</div>
+

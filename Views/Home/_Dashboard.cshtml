@@ -1,0 +1,138 @@
+@model Labloub.Models.DashboardViewModel
+@{
+    var next = Model.NextBadge;
+    var today = DateTime.Today;
+}
+
+<link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+
+<div class="db">
+    <section class="db-hero" aria-labelledby="db-hello">
+        <div class="db-avatar" aria-hidden="true">@Model.Avatar</div>
+        <div class="db-hero-text">
+            <h1 id="db-hello">أهلاً <bdi>@Model.UserName</bdi>! 👋</h1>
+            <div class="db-level-row">
+                <strong>المستوى @Model.Level</strong>
+                <span>بقي @Model.PointsToNextLevel نقطة للمستوى @(Model.Level + 1)</span>
+            </div>
+            <div class="db-bar" role="progressbar" aria-label="التقدم نحو المستوى التالي"
+                 aria-valuemin="0" aria-valuemax="100" aria-valuenow="@Model.LevelProgress">
+                <span style="width: @(Model.LevelProgress)%"></span>
+            </div>
+        </div>
+        <a class="db-play" asp-controller="Game" asp-action="Play">
+            🎮 @(Model.GamesPlayed == 0 ? "ابدأ أول لعبة" : "العب الآن")
+        </a>
+    </section>
+
+    <dl class="db-stats">
+        <div class="db-stat">
+            <dt>⭐ النقاط</dt>
+            <dd>@Model.Points</dd>
+        </div>
+        <div class="db-stat">
+            <dt>🥇 ترتيبك</dt>
+            <dd>@Model.Rank</dd>
+        </div>
+        <div class="db-stat">
+            <dt>🎮 الألعاب</dt>
+            <dd>@Model.GamesPlayed</dd>
+        </div>
+        <div class="db-stat">
+            <dt>🎯 الإجابات الصحيحة</dt>
+            <dd>@(Model.Accuracy is int accuracy ? $"{accuracy}%" : "—")</dd>
+        </div>
+    </dl>
+
+    <nav class="db-actions" aria-label="ماذا تريد أن تفعل؟">
+        <a class="db-action db-blue" asp-controller="AI" asp-action="Index">
+            <span class="db-action-icon" aria-hidden="true">🤖</span>
+            <strong>لبلوب بوت</strong>
+            <small>أين أضع هذا؟</small>
+        </a>
+        <a class="db-action db-orange" asp-controller="Learn" asp-action="Index">
+            <span class="db-action-icon" aria-hidden="true">📚</span>
+            <strong>تعلم</strong>
+            <small>ألوان السلال والنصائح</small>
+        </a>
+        <a class="db-action db-purple" asp-controller="Learn" asp-action="Quiz">
+            <span class="db-action-icon" aria-hidden="true">❓</span>
+            <strong>اختبر نفسك</strong>
+            <small>أسئلة سريعة</small>
+        </a>
+        <a class="db-action db-green" asp-controller="Leaderboard" asp-action="Index">
+            <span class="db-action-icon" aria-hidden="true">🏆</span>
+            <strong>المتصدرون</strong>
+            <small>من في القمة؟</small>
+        </a>
+    </nav>
+
+    <div class="db-columns">
+        <section class="db-panel" aria-labelledby="db-badges">
+            <div class="db-panel-head">
+                <h2 id="db-badges">شاراتي</h2>
+                <span>@Model.EarnedCount من @Model.Badges.Count</span>
+            </div>
+
+            @if (next != null)
+            {
+                var percent = Math.Clamp(Model.Points * 100 / Math.Max(1, next.PointsRequired), 0, 100);
+                <p class="db-next">
+                    الشارة القادمة: <strong>@next.Name</strong>
+                    — بقي @Math.Max(0, next.PointsRequired - Model.Points) نقطة
+                </p>
+                <div class="db-bar db-bar-gold" role="progressbar" aria-label="التقدم نحو الشارة القادمة"
+                     aria-valuemin="0" aria-valuemax="100" aria-valuenow="@percent">
+                    <span style="width: @(percent)%"></span>
+                </div>
+            }
+            else if (Model.Badges.Count > 0)
+            {
+                <p class="db-next">🎉 رائع! ربحت كل الشارات.</p>
+            }
+
+            <ul class="db-badges">
+                @foreach (var badge in Model.Badges)
+                {
+                    <li class="db-badge @(badge.Earned ? "is-earned" : "is-locked")">
+                        <span class="db-badge-icon" aria-hidden="true">@badge.Icon</span>
+                        <strong>@badge.Name</strong>
+                        <small>@(badge.Earned ? "✅ ربحتها" : $"🔒 {badge.PointsRequired} نقطة")</small>
+                    </li>
+                }
+            </ul>
+        </section>
+
+        <section class="db-panel" aria-labelledby="db-recent">
+            <div class="db-panel-head">
+                <h2 id="db-recent">آخر ألعابي</h2>
+            </div>
+
+            @if (Model.RecentGames.Count == 0)
+            {
+                <div class="db-empty">
+                    <span aria-hidden="true">♻️</span>
+                    <p>لم تلعب بعد. العب أول لعبة لتظهر نتيجتك هنا!</p>
+                </div>
+            }
+            else
+            {
+                <ul class="db-games">
+                    @foreach (var game in Model.RecentGames)
+                    {
+                        var day = game.PlayedAt.Date == today ? "اليوم"
+                            : game.PlayedAt.Date == today.AddDays(-1) ? "أمس"
+                            : game.PlayedAt.ToString("dd/MM/yyyy", System.Globalization.CultureInfo.InvariantCulture);
+                        <li>
+                            <div>
+                                <strong>@day</strong>
+                                <small>✅ @game.CorrectAnswers صحيحة · ❌ @game.WrongAnswers خاطئة</small>
+                            </div>
+                            <span class="db-score">@game.Score نقطة</span>
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+    </div>
+</div>

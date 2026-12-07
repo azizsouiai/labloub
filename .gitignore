@@ -1,0 +1,12 @@
+# Visual Studio temporary files
+.vs/
+bin/
+obj/
+*.user
+*.suo
+
+# Local secrets and tooling
+.env
+appsettings.Development.json
+.claude/
+.DS_Store

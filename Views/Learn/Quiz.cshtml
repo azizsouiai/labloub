@@ -1,0 +1,156 @@
+@{
+    ViewData["Title"] = "اختبار سريع";
+}
+
+<style>
+    body {
+        font-family: 'Cairo', sans-serif;
+        background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%);
+        min-height: 100vh;
+        padding: 20px;
+    }
+    .quiz-card {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        margin: 20px auto;
+        max-width: 600px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    .quiz-option {
+        background: #f0f0f0;
+        border: 2px solid #ddd;
+        border-radius: 15px;
+        padding: 15px;
+        margin: 10px 0;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    .quiz-option:hover {
+        background: #e0e0e0;
+        border-color: #4CAF50;
+    }
+    .quiz-option.correct {
+        background: #4CAF50;
+        color: white;
+    }
+    .quiz-option.wrong {
+        background: #f44336;
+        color: white;
+    }
+</style>
+
+<div class="container mt-4">
+    <div class="quiz-card">
+        <h1 class="text-center mb-4" style="color: #4CAF50;">❓ اختبار سريع</h1>
+        <div id="quizContent">
+            <h3 id="question"></h3>
+            <div id="options"></div>
+            <div class="text-center mt-4">
+                <p id="score">النقاط: 0</p>
+                <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()" style="display: none;">السؤال التالي →</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            question: "أين تضع زجاجة بلاستيك؟",
+            options: ["🗑️ بلاستيك", "📦 ورق", "🫙 زجاج", "🍎 عضوي"],
+            correct: 0
+        },
+        {
+            question: "أين تضع صحيفة؟",
+            options: ["🗑️ بلاستيك", "📦 ورق", "🫙 زجاج", "🍎 عضوي"],
+            correct: 1
+        },
+        {
+            question: "أين تضع قشر موز؟",
+            options: ["🗑️ بلاستيك", "📦 ورق", "🫙 زجاج", "🍎 عضوي"],
+            correct: 3
+        },
+        {
+            question: "أين تضع قارورة زجاج؟",
+            options: ["🗑️ بلاستيك", "📦 ورق", "🫙 زجاج", "🍎 عضوي"],
+            correct: 2
+        },
+        {
+            question: "ما لون سلة البلاستيك في تونس؟",
+            options: ["أزرق", "برتقالي", "بنفسجي", "أخضر"],
+            correct: 0
+        }
+    ];
+
+    let currentQuestion = 0;
+    let quizScore = 0;
+    let answered = false;
+
+    function loadQuestion() {
+        if (currentQuestion >= questions.length) {
+            document.getElementById('quizContent').innerHTML = `
+                <h2 class="text-center">🎉 انتهى الاختبار!</h2>
+                <p class="text-center fs-4">نقاطك: ${quizScore} من ${questions.length}</p>
+                <div class="text-center mt-4">
+                    <a href="/Learn" class="btn btn-success btn-lg">← العودة</a>
+                    <button class="btn btn-primary btn-lg" onclick="location.reload()">🔄 إعادة المحاولة</button>
+                </div>
+            `;
+            return;
+        }
+
+        const q = questions[currentQuestion];
+        document.getElementById('question').textContent = q.question;
+        const optionsDiv = document.getElementById('options');
+        optionsDiv.innerHTML = '';
+        
+        q.options.forEach((option, index) => {
+            const div = document.createElement('div');
+            div.className = 'quiz-option';
+            div.textContent = option;
+            div.onclick = () => selectAnswer(index);
+            optionsDiv.appendChild(div);
+        });
+
+        document.getElementById('nextBtn').style.display = 'none';
+        answered = false;
+    }
+
+    function selectAnswer(index) {
+        if (answered) return;
+        answered = true;
+
+        const options = document.querySelectorAll('.quiz-option');
+        const correctIndex = questions[currentQuestion].correct;
+
+        if (index === correctIndex) {
+            options[index].classList.add('correct');
+            quizScore++;
+            showMessage('صحيح! 🎉', 'success');
+        } else {
+            options[index].classList.add('wrong');
+            options[correctIndex].classList.add('correct');
+            showMessage('خطأ! ❌', 'error');
+        }
+
+        document.getElementById('score').textContent = `النقاط: ${quizScore}`;
+        document.getElementById('nextBtn').style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentQuestion++;
+        loadQuestion();
+    }
+
+    function showMessage(message, type) {
+        const alert = document.createElement('div');
+        alert.className = `alert alert-${type === 'success' ? 'success' : 'danger'} alert-dismissible fade show`;
+        alert.innerHTML = `${message} <button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+        document.getElementById('quizContent').insertBefore(alert, document.getElementById('options'));
+        setTimeout(() => alert.remove(), 2000);
+    }
+
+    loadQuestion();
+</script>
+
