@@ -49,7 +49,31 @@
     .points {
         font-size: 24px;
         font-weight: bold;
-        color: #4CAF50;
+        color: #2e7d32;
+        white-space: nowrap;
+        flex: none;
+    }
+    .leaderboard-item.is-me {
+        background: #e8f5e9;
+        border: 3px solid #2e7d32;
+    }
+    .user-info {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+    .leaderboard-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+    }
+    @@media (max-width: 575px) {
+        .leaderboard-card { padding: 16px 10px; margin: 0 auto; }
+        .leaderboard-item { padding: 10px 8px; }
+        .rank { font-size: 22px; width: 34px; flex: none; }
+        .avatar { font-size: 30px; margin: 0 8px; }
+        .user-info h4 { font-size: 1.1rem; }
+        .points { font-size: 18px; }
     }
 </style>
 
@@ -58,10 +82,10 @@
     
     @if (Model != null && Model.Any())
     {
-        int rank = 1;
         foreach (var user in Model)
         {
-            <div class="leaderboard-item">
+            var rank = user.Rank;
+            <div class="leaderboard-item @(user.IsMe ? "is-me" : "")">
                 <div class="rank @(rank <= 3 ? $"rank-{rank}" : "")">
                     @if (rank == 1) { <text>🥇</text> }
                     else if (rank == 2) { <text>🥈</text> }
@@ -70,12 +94,11 @@
                 </div>
                 <div class="avatar">@(user.AvatarUrl ?? "👤")</div>
                 <div class="user-info">
-                    <h4>@user.UserName</h4>
+                    <h4><bdi>@user.UserName</bdi>@(user.IsMe ? " (أنا)" : "")</h4>
                     <p class="text-muted mb-0">المستوى: @user.Level</p>
                 </div>
                 <div class="points">@user.Points ⭐</div>
             </div>
-            rank++;
         }
     }
     else
@@ -83,7 +106,7 @@
         <p class="text-center text-muted">لا يوجد لاعبون بعد. كن الأول! 🎮</p>
     }
 
-    <div class="text-center mt-4">
+    <div class="leaderboard-actions mt-4">
         <a href="/Home" class="btn btn-success btn-lg">← العودة</a>
         <a href="/Game/Play" class="btn btn-primary btn-lg">🎮 ابدأ اللعب</a>
     </div>

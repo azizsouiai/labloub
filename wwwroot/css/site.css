@@ -342,3 +342,27 @@ footer {
 ::-webkit-scrollbar-thumb:hover {
   background: linear-gradient(135deg, #45a049, #1976D2);
 }
+
+/* Header and footer: dark enough for white text, clear focus, no wrapping */
+.app-nav, .app-footer { background: #256b29; color: #fff; }
+.app-footer { margin-top: 60px; }
+.app-nav .nav-link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 2px 4px;
+  color: #fff;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.app-nav .nav-link:hover, .app-nav .nav-link:focus { color: #fff; }
+.app-nav .nav-link.active { color: #fff; background: rgba(0, 0, 0, .3); }
+.app-nav button.nav-link { width: 100%; border: 0; background: transparent; }
+.app-nav .navbar-toggler { min-width: 44px; min-height: 44px; border: 2px solid #fff; }
+.app-nav a:focus-visible, .app-nav button:focus-visible { outline: 3px solid #ffd54f; outline-offset: 2px; }
+@media (min-width: 992px) {
+  .app-logout { margin-inline-start: .75rem; padding-inline-start: .5rem; border-inline-start: 1px solid rgba(255, 255, 255, .45); }
+}
+
+/* Page styles pad <body>, which turned the header and footer into floating boxes */
+body { padding: 0 !important; }

@@ -13,7 +13,7 @@
             <h1 id="db-hello">أهلاً <bdi>@Model.UserName</bdi>! 👋</h1>
             <div class="db-level-row">
                 <strong>المستوى @Model.Level</strong>
-                <span>بقي @Model.PointsToNextLevel نقطة للمستوى @(Model.Level + 1)</span>
+                <span>@(Model.PointsToNextLevel <= 2 ? "بقيت" : "بقي") @Labloub.Models.DashboardViewModel.PointsText(Model.PointsToNextLevel) للمستوى @(Model.Level + 1)</span>
             </div>
             <div class="db-bar" role="progressbar" aria-label="التقدم نحو المستوى التالي"
                  aria-valuemin="0" aria-valuemax="100" aria-valuenow="@Model.LevelProgress">
@@ -25,25 +25,6 @@
         </a>
     </section>
 
-    <dl class="db-stats">
-        <div class="db-stat">
-            <dt>⭐ النقاط</dt>
-            <dd>@Model.Points</dd>
-        </div>
-        <div class="db-stat">
-            <dt>🥇 ترتيبك</dt>
-            <dd>@Model.Rank</dd>
-        </div>
-        <div class="db-stat">
-            <dt>🎮 الألعاب</dt>
-            <dd>@Model.GamesPlayed</dd>
-        </div>
-        <div class="db-stat">
-            <dt>🎯 الإجابات الصحيحة</dt>
-            <dd>@(Model.Accuracy is int accuracy ? $"{accuracy}%" : "—")</dd>
-        </div>
-    </dl>
-
     <nav class="db-actions" aria-label="ماذا تريد أن تفعل؟">
         <a class="db-action db-blue" asp-controller="AI" asp-action="Index">
             <span class="db-action-icon" aria-hidden="true">🤖</span>
@@ -52,7 +33,7 @@
         </a>
         <a class="db-action db-orange" asp-controller="Learn" asp-action="Index">
             <span class="db-action-icon" aria-hidden="true">📚</span>
-            <strong>تعلم</strong>
+            <strong>تعلّم</strong>
             <small>ألوان السلال والنصائح</small>
         </a>
         <a class="db-action db-purple" asp-controller="Learn" asp-action="Quiz">
@@ -67,6 +48,39 @@
         </a>
     </nav>
 
+    @if (Model.GamesPlayed == 0)
+    {
+        <section class="db-panel" aria-labelledby="db-how">
+            <h2 id="db-how">كيف تلعب؟</h2>
+            <ol class="db-steps">
+                <li><b>1</b> اسحب قطعة من النفايات</li>
+                <li><b>2</b> ضعها في السلة المناسبة</li>
+                <li><b>3</b> اجمع النقاط واربح الشارات</li>
+            </ol>
+        </section>
+    }
+    else
+    {
+        <dl class="db-stats">
+            <div>
+                <dt>⭐ نقاطي</dt>
+                <dd>@Model.Points</dd>
+            </div>
+            <div>
+                <dt>📊 ترتيبي</dt>
+                <dd>@(Model.Points > 0 ? Model.Rank.ToString() : "—")</dd>
+            </div>
+            <div>
+                <dt>🎮 ألعابي</dt>
+                <dd>@Model.GamesPlayed</dd>
+            </div>
+            <div>
+                <dt>🎯 نسبة الصواب</dt>
+                <dd>@(Model.Accuracy is int accuracy ? $"{accuracy}%" : "—")</dd>
+            </div>
+        </dl>
+    }
+
     <div class="db-columns">
         <section class="db-panel" aria-labelledby="db-badges">
             <div class="db-panel-head">
@@ -79,7 +93,7 @@
                 var percent = Math.Clamp(Model.Points * 100 / Math.Max(1, next.PointsRequired), 0, 100);
                 <p class="db-next">
                     الشارة القادمة: <strong>@next.Name</strong>
-                    — بقي @Math.Max(0, next.PointsRequired - Model.Points) نقطة
+                    — بقي @Labloub.Models.DashboardViewModel.PointsText(Math.Max(0, next.PointsRequired - Model.Points))
                 </p>
                 <div class="db-bar db-bar-gold" role="progressbar" aria-label="التقدم نحو الشارة القادمة"
                      aria-valuemin="0" aria-valuemax="100" aria-valuenow="@percent">
@@ -97,7 +111,7 @@
                     <li class="db-badge @(badge.Earned ? "is-earned" : "is-locked")">
                         <span class="db-badge-icon" aria-hidden="true">@badge.Icon</span>
                         <strong>@badge.Name</strong>
-                        <small>@(badge.Earned ? "✅ ربحتها" : $"🔒 {badge.PointsRequired} نقطة")</small>
+                        <small>@(badge.Earned ? "✅ ربحتها" : $"🔒 {Labloub.Models.DashboardViewModel.PointsText(badge.PointsRequired)}")</small>
                     </li>
                 }
             </ul>
@@ -112,7 +126,8 @@
             {
                 <div class="db-empty">
                     <span aria-hidden="true">♻️</span>
-                    <p>لم تلعب بعد. العب أول لعبة لتظهر نتيجتك هنا!</p>
+                    <p>لا توجد ألعاب بعد. ستظهر نتيجة لعبتك الأولى هنا!</p>
+                    <a class="db-link" asp-controller="Game" asp-action="Play">🎮 هيا نلعب</a>
                 </div>
             }
             else
@@ -125,10 +140,10 @@
                             : game.PlayedAt.ToString("dd/MM/yyyy", System.Globalization.CultureInfo.InvariantCulture);
                         <li>
                             <div>
-                                <strong>@day</strong>
-                                <small>✅ @game.CorrectAnswers صحيحة · ❌ @game.WrongAnswers خاطئة</small>
+                                <strong>✅ @game.CorrectAnswers من @(game.CorrectAnswers + game.WrongAnswers) صحيحة</strong>
+                                <small>@day، @game.PlayedAt.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture)</small>
                             </div>
-                            <span class="db-score">@game.Score نقطة</span>
+                            <span class="db-score">@(game.Score == 0 ? "بلا نقاط" : Labloub.Models.DashboardViewModel.PointsText(game.Score))</span>
                         </li>
                     }
                 </ul>

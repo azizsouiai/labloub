@@ -5,6 +5,15 @@ namespace Labloub.Models
         // Same rule as GameController: one level every 100 points
         public const int PointsPerLevel = 100;
 
+        // Arabic number agreement for "point"
+        public static string PointsText(int n) => n switch
+        {
+            1 => "نقطة واحدة",
+            2 => "نقطتان",
+            _ when Math.Abs(n) % 100 is >= 3 and <= 10 => $"{n} نقاط",
+            _ => $"{n} نقطة"
+        };
+
         public string UserName { get; set; } = string.Empty;
         public string Avatar { get; set; } = "👤";
         public int Points { get; set; }

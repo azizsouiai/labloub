@@ -41,7 +41,10 @@ namespace Labloub.Controllers
                 Avatar = string.IsNullOrEmpty(user.AvatarUrl) ? "👤" : user.AvatarUrl,
                 Points = user.Points,
                 Level = user.Level,
-                Rank = await _context.Users.CountAsync(u => u.Points > user.Points) + 1,
+                // Same order as the leaderboard: points, then oldest account, then id
+                Rank = await _context.Users.CountAsync(u => u.Points > user.Points
+                    || (u.Points == user.Points && (u.CreatedAt < user.CreatedAt
+                        || (u.CreatedAt == user.CreatedAt && u.Id.CompareTo(user.Id) < 0)))) + 1,
                 GamesPlayed = await sessions.CountAsync(),
                 CorrectAnswers = await sessions.SumAsync(g => g.CorrectAnswers),
                 WrongAnswers = await sessions.SumAsync(g => g.WrongAnswers),
